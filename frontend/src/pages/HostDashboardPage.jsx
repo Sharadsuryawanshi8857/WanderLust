@@ -23,6 +23,7 @@ import { AMENITIES_LIST, PROPERTY_CATEGORIES } from '@/data/mockData';
 import { bookingService } from '@/services/bookingService';
 import { propertyService } from '@/services/propertyService';
 import { formatCurrency, formatDate } from '@/utils/formatters';
+import { optimizeImageFile } from '@/utils/imageUpload';
 
 const EMPTY_FORM = {
   title: '',
@@ -146,9 +147,10 @@ export default function HostDashboardPage() {
     }));
   };
 
-  const handleFileChange = (e) => {
+  const handleFileChange = async (e) => {
     const files = Array.from(e.target.files || []);
-    setSelectedFiles((prev) => [...prev, ...files].slice(0, 6));
+    const optimized = await Promise.all(files.map((f) => optimizeImageFile(f)));
+    setSelectedFiles((prev) => [...prev, ...optimized].slice(0, 6));
   };
 
   const handleSaveProperty = async (e) => {
@@ -630,7 +632,7 @@ export default function HostDashboardPage() {
           {/* Multi-Image File Upload (Cloudinary) */}
           <div className="space-y-2">
             <span className="block text-xs font-semibold uppercase tracking-wider text-sand-700">
-              Upload Property Photos (up to 6 images · Cloudinary)
+              Upload Property Photos (up to 6 images)
             </span>
             <label className="flex cursor-pointer items-center justify-center gap-2 rounded-2xl border border-dashed border-sand-300 bg-sand-50 px-4 py-4 text-sm font-medium text-pine-700 transition hover:border-brand-400 hover:bg-brand-50/40">
               <ImagePlus className="h-4 w-4 text-brand-500" />

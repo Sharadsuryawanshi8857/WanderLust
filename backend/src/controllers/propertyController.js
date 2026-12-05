@@ -65,7 +65,13 @@ function parseCoordinates(rawCoordinates, rawLat, rawLng) {
 async function resolveUploadedAndUrlImages(req) {
   const uploadedFiles = req.files || [];
   const uploadedImages = await Promise.all(
-    uploadedFiles.map((file) => uploadBufferToCloudinary(file.buffer))
+    uploadedFiles.map((file) =>
+      uploadBufferToCloudinary(
+        file.buffer,
+        'wanderlust/properties',
+        file.mimetype
+      )
+    )
   );
 
   const rawUrls = parseArrayField(req.body.imageUrls);

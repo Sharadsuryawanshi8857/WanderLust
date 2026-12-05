@@ -18,12 +18,21 @@ if (isCloudinaryConfigured()) {
   });
 }
 
-export function uploadBufferToCloudinary(buffer, folder = 'wanderlust/properties') {
+/**
+ * Uploads an image buffer to Cloudinary when configured, or falls back to
+ * an inline data URI so hosts can still upload images without Cloudinary keys.
+ */
+export function uploadBufferToCloudinary(
+  buffer,
+  folder = 'wanderlust/properties',
+  mimetype = 'image/jpeg'
+) {
   if (!isCloudinaryConfigured()) {
-    throw new ApiError(
-      503,
-      'Cloudinary credentials are not configured in backend/.env. Set CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, and CLOUDINARY_API_SECRET to upload image files.'
-    );
+    const dataUrl = `data:${mimetype};base64,${buffer.toString('base64')}`;
+    return Promise.resolve({
+      url: dataUrl,
+      publicId: '',
+    });
   }
 
   return new Promise((resolve, reject) => {
