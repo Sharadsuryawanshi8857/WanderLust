@@ -8,6 +8,7 @@ import {
   updateMe,
 } from '../controllers/authController.js';
 import { protect } from '../middleware/auth.js';
+import { authLimiter } from '../middleware/rateLimiters.js';
 import { validateRequest } from '../middleware/validateRequest.js';
 import {
   changePasswordValidator,
@@ -18,8 +19,8 @@ import {
 
 const router = Router();
 
-router.post('/register', registerValidator, validateRequest, register);
-router.post('/login', loginValidator, validateRequest, login);
+router.post('/register', authLimiter, registerValidator, validateRequest, register);
+router.post('/login', authLimiter, loginValidator, validateRequest, login);
 router.post('/logout', logout);
 
 router.get('/me', protect, getMe);

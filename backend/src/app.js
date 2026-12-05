@@ -6,9 +6,13 @@ import { env } from './config/env.js';
 import { handleStripeWebhook } from './controllers/paymentController.js';
 import apiRoutes from './routes/index.js';
 import { errorHandler, notFound } from './middleware/errorHandler.js';
+import { apiLimiter } from './middleware/rateLimiters.js';
+import { sanitizeRequest } from './middleware/sanitize.js';
 
 export function createApp() {
   const app = express();
+
+  app.set('trust proxy', 1);
 
   const allowedOrigins =
     env.nodeEnv === 'development'
@@ -42,6 +46,7 @@ export function createApp() {
 
   app.use(express.json({ limit: '10mb' }));
   app.use(express.urlencoded({ extended: true }));
+  app.use(sanitizeRequest);
 
   if (env.nodeEnv === 'development') {
     app.use(morgan('dev'));
@@ -55,7 +60,7 @@ export function createApp() {
     });
   });
 
-  app.use('/api/v1', apiRoutes);
+  app.use('/api/v1', apiLimiter, apiRoutes);
 
   app.use(notFound);
   app.use(errorHandler);
